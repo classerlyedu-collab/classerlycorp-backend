@@ -531,7 +531,7 @@ exports.getAlltopicsbysubject = asyncHandler(async (req, res) => {
       },
       {
         $lookup: {
-          from: "lessons",
+          from: "corp_lessons",
           let: { topicId: { $toString: "$_id" } }, // Convert _id to string
           pipeline: [
             {
@@ -552,7 +552,7 @@ exports.getAlltopicsbysubject = asyncHandler(async (req, res) => {
       // },
       {
         $lookup: {
-          from: "quizes",
+          from: "corp_quizzes",
           let: { topicId: { $toString: "$_id" } }, // Convert _id to string
           pipeline: [
             {
@@ -575,7 +575,7 @@ exports.getAlltopicsbysubject = asyncHandler(async (req, res) => {
 
       {
         $lookup: {
-          from: "studentquizes",
+          from: "corp_employee_quizzes",
           let: {
             topicId: { $toString: "$quizes._id" },
             stdId: { $toString: req.user?.profile?._id },

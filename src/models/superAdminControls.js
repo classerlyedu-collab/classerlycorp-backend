@@ -19,7 +19,7 @@ const superAdminControlsSchema = new mongoose.Schema({
     }],
 }, { timestamps: true });
 
-const SuperAdminControlsModel = mongoose.models.SuperAdminControls || mongoose.model('SuperAdminControls', superAdminControlsSchema);
+const SuperAdminControlsModel = mongoose.models.SuperAdminControls || mongoose.model("SuperAdminControls", superAdminControlsSchema, "corp_super_admin_controls");
 module.exports = SuperAdminControlsModel;
 
 

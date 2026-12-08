@@ -232,7 +232,7 @@ exports.getMyChilds = asyncHandler(async (req, res) => {
         //           },
         //           {
         //             $lookup: {
-        //               from: "lessons",
+        //               from: "corp_lessons",
         //               let: { topicId: { $toString: "$_id" } }, // Convert _id to string
         //               pipeline: [
         //                 {
@@ -253,7 +253,7 @@ exports.getMyChilds = asyncHandler(async (req, res) => {
         //           // },
         //           {
         //             $lookup: {
-        //               from: "quizes",
+        //               from: "corp_quizzes",
         //               let: { topicId: { $toString: "$_id" } }, // Convert _id to string
         //               pipeline: [
         //                 {
@@ -276,7 +276,7 @@ exports.getMyChilds = asyncHandler(async (req, res) => {
 
         //           {
         //             $lookup: {
-        //               from: "studentquizes",
+        //               from: "corp_employee_quizzes",
         //               let: {
         //                 topicId: { $toString: "$quizes._id" },
         //                 stdId: { $toString: i?._id },
@@ -426,7 +426,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
       },
       {
         $lookup: {
-          from: "lessons",
+          from: "corp_lessons",
           let: { topicId: { $toString: "$_id" } },
           pipeline: [
             {
@@ -442,7 +442,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
       },
       {
         $lookup: {
-          from: "quizes",
+          from: "corp_quizzes",
           let: { topicId: { $toString: "$_id" } },
           pipeline: [
             {
@@ -479,7 +479,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
       },
       {
         $lookup: {
-          from: "studentquizes",
+          from: "corp_employee_quizzes",
           let: {
             topicQuizIds: {
               $map: {
@@ -604,7 +604,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
 //       },
 //       {
 //         $lookup: {
-//           from: "lessons",
+//           from: "corp_lessons",
 //           let: { topicId: { $toString: "$_id" } }, // Convert _id to string
 //           pipeline: [
 //             {
@@ -625,7 +625,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
 //       // },
 //       {
 //         $lookup: {
-//           from: "quizes",
+//           from: "corp_quizzes",
 //           let: { topicId: { $toString: "$_id" } }, // Convert _id to string
 //           pipeline: [
 //             {
@@ -648,7 +648,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
 
 //       {
 //         $lookup: {
-//           from: "studentquizes",
+//           from: "corp_employee_quizzes",
 //           let: {
 //             topicId: { $toString: "$quizes._id" },
 //             stdId: { $toString: id },
@@ -768,7 +768,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
 //       },
 //       {
 //         $lookup: {
-//           from: "lessons",
+//           from: "corp_lessons",
 //           let: { topicId: { $toString: "$_id" } },
 //           pipeline: [
 //             {
@@ -784,7 +784,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
 //       },
 //       {
 //         $lookup: {
-//           from: "quizes",
+//           from: "corp_quizzes",
 //           let: { topicId: { $toString: "$_id" } },
 //           pipeline: [
 //             {
@@ -806,7 +806,7 @@ exports.getMyChildbysubjectId = asyncHandler(async (req, res) => {
 //       },
 //       {
 //         $lookup: {
-//           from: "studentquizes",
+//           from: "corp_employee_quizzes",
 //           let: {
 //             quizId: { $toString: "$quizes._id" },
 //             studentId: { $toString: id },

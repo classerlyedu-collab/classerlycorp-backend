@@ -711,7 +711,7 @@ exports.mydashboard = async (req, res) => {
       },
       {
         $lookup: {
-          from: "quizes",
+          from: "corp_quizzes",
           let: { teacherId: { $toString: "$_id" } }, // Convert _id to string
           pipeline: [
             {

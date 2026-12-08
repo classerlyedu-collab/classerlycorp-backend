@@ -9,6 +9,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const mongoose = require("mongoose");
 
 exports.addquiz = asyncHandler(async (req, res) => {
+  if (req.user.userType === 'Admin') return require('./adminContent').create('quiz', req, res);
   try {
     const {
       topic,
@@ -118,6 +119,14 @@ exports.addquiz = asyncHandler(async (req, res) => {
       created.push(data);
     }
 
+    if (created.length === 0) {
+      return res.status(409).json({
+        success: false,
+        data: [],
+        message: 'No quiz was created. The selected lesson, topic, and subject must belong to the same HR-Admin.',
+      });
+    }
+
     // If creating for all HR-Admins, add to global quizzes tracking
     if (createForAll && created.length > 0) {
       const SuperAdminControlsModel = require('../models/superAdminControls');
@@ -133,13 +142,13 @@ exports.addquiz = asyncHandler(async (req, res) => {
       await superAdminControls.save();
     }
 
-    return res.send({
+    return res.status(201).send({
       success: true,
       data: created,
-      message: `Quiz created for ${created.length} HR-Admin(s)`,
+      message: `Quiz created for ${created.length} of ${targetHrAdmins.length} selected HR-Admin(s)`,
     });
   } catch (error) {
-    return res.status(200).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: error.message });
   }
 });
 
@@ -730,7 +739,7 @@ exports.getstudentquizesbyquizid = asyncHandler(async (req, res) => {
         //     },
         //     {
         //         $lookup:{
-        //             from: "quizes",
+        //             from: "corp_quizzes",
         //             localField: "quiz",
         //             foreignField: "_id",
         //             as: "quiz_details"
@@ -738,7 +747,7 @@ exports.getstudentquizesbyquizid = asyncHandler(async (req, res) => {
         //     },
         //     {
         //         $lookup:{
-        //             from: "questions",
+        //             from: "corp_questions",
         //             localField: "questions",
         //             foreignField: "_id",
         //             as: "questions"

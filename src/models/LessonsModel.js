@@ -29,10 +29,11 @@ const lessonsSchema = mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Topic"
     },
+    createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: "auth", default: null },
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "HR-Admin",
-        required: true,
+        default: null,
     },
     // User-specific progress tracking
     userProgress: [{
@@ -60,5 +61,5 @@ const lessonsSchema = mongoose.Schema({
     timestamps: true,
 })
 
-const LessonsModel = mongoose.model("Lessons", lessonsSchema);
+const LessonsModel = mongoose.model("Lessons", lessonsSchema, "corp_lessons");
 module.exports = LessonsModel;

@@ -14,10 +14,11 @@ const subjectSchema = new Schema(
         ref: "Topic",
       },
     ],
+    createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: "auth", default: null },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "HR-Admin",
-      required: true,
+      default: null,
     },
   },
   {
@@ -25,5 +26,5 @@ const subjectSchema = new Schema(
   }
 );
 
-const subjectModel = mongoose.model("subject", subjectSchema);
+const subjectModel = mongoose.model("subject", subjectSchema, "corp_subjects");
 module.exports = subjectModel;

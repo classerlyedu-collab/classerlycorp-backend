@@ -4,7 +4,7 @@ const questionsSchema = new mongoose.Schema(
   {
     quiz: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Quiz",
+      ref: "Quizes",
     },
     question: { type: String },
     options: [{ type: String }],
@@ -16,5 +16,5 @@ const questionsSchema = new mongoose.Schema(
   }
 );
 
-const QuestionsModel = mongoose.model("Questions", questionsSchema);
+const QuestionsModel = mongoose.model("Questions", questionsSchema, "corp_questions");
 module.exports = QuestionsModel;

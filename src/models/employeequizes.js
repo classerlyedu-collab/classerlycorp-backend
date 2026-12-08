@@ -37,5 +37,5 @@ const employeeQuizesSchema = new mongoose.Schema(
   }
 );
 
-const EmployeeQuizesModel = mongoose.models.employeeQuizes || mongoose.model("employeeQuizes", employeeQuizesSchema);
+const EmployeeQuizesModel = mongoose.models.employeeQuizes || mongoose.model("employeeQuizes", employeeQuizesSchema, "corp_employee_quizzes");
 module.exports = EmployeeQuizesModel;

@@ -12,10 +12,11 @@ const TopicSchema = new Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "subject",
     },
+    createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: "auth", default: null },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "HR-Admin",
-      required: true,
+      default: null,
     },
     difficulty: {
       enum: ["Beginner", "Medium", "Advanced"],
@@ -42,7 +43,7 @@ const TopicSchema = new Schema(
     quizes: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Quiz",
+        ref: "Quizes",
       },
     ],
     practices: [
@@ -57,5 +58,5 @@ const TopicSchema = new Schema(
   }
 );
 
-const topicModel = mongoose.model("Topic", TopicSchema);
+const topicModel = mongoose.model("Topic", TopicSchema, "corp_topics");
 module.exports = topicModel;

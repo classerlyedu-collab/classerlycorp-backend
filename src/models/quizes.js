@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const quizesSchema = new mongoose.Schema({
+    createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: "auth", default: null },
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "HR-Admin"
@@ -44,5 +45,5 @@ const quizesSchema = new mongoose.Schema({
     timestamps: true
 })
 
-const QuizesModel = mongoose.model("Quizes", quizesSchema);
+const QuizesModel = mongoose.model("Quizes", quizesSchema, "corp_quizzes");
 module.exports = QuizesModel;

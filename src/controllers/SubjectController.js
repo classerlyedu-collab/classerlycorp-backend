@@ -69,17 +69,26 @@ const fs = require("fs")
 // await grade.save();
 // main()
 exports.AddSubject = asyncHandler(async (req, res) => {
-  const { name, image, hrAdminIds, createForAll } = req.body;
+  if (req.user.userType === 'Admin') return require('./adminContent').create('subject', req, res);
+  const { name, image, createForAll } = req.body;
+  // Multer may preserve bracket notation from multipart forms as a literal key.
+  const requestedHrAdminIds = req.body.hrAdminIds ?? req.body['hrAdminIds[]'];
 
   try {
     const nameLc = (name || '').toLowerCase();
-    if (!nameLc) throw new Error('Subject name is required');
+    if (!nameLc) {
+      return res.status(400).json({ success: false, message: 'Subject name is required' });
+    }
 
     let targetHrAdmins = [];
     if (createForAll) {
       targetHrAdmins = await hrAdminModel.find({}, '_id');
-    } else if (Array.isArray(hrAdminIds) && hrAdminIds.length > 0) {
+    } else if (requestedHrAdminIds && (Array.isArray(requestedHrAdminIds) || typeof requestedHrAdminIds === 'string')) {
+      const hrAdminIds = Array.isArray(requestedHrAdminIds) ? requestedHrAdminIds : [requestedHrAdminIds];
       targetHrAdmins = await hrAdminModel.find({ _id: { $in: hrAdminIds } }, '_id');
+      if (targetHrAdmins.length === 0) {
+        return res.status(400).json({ success: false, message: 'No matching HR-Admins were found for the selected IDs' });
+      }
     } else {
       // fallback: current creator. If Instructor, resolve their linked HR-Admins and create for those; if HR-Admin, self
       const currentHR = await hrAdminModel.findOne({ auth: req.user._id }, '_id');
@@ -95,6 +104,13 @@ exports.AddSubject = asyncHandler(async (req, res) => {
       }
     }
 
+    if (targetHrAdmins.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No HR-Admin profiles were found in the active database. Create or restore an HR-Admin profile before adding subjects.',
+      });
+    }
+
     const created = [];
     for (const admin of targetHrAdmins) {
       const duplicate = await subjectModel.findOne({ name: nameLc, createdBy: admin._id });
@@ -108,6 +124,14 @@ exports.AddSubject = asyncHandler(async (req, res) => {
         .populate('createdBy', 'name email');
 
       created.push(populatedSubject);
+    }
+
+    if (created.length === 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'No subject was created. A subject with this name may already exist for the selected HR-Admin(s).',
+        data: [],
+      });
     }
 
     // If creating for all HR-Admins, add to global subjects tracking
@@ -127,11 +151,11 @@ exports.AddSubject = asyncHandler(async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: `Subject created for ${created.length} HR-Admin(s)`,
+      message: `Subject created for ${created.length} of ${targetHrAdmins.length} selected HR-Admin(s)`,
       data: created,
     });
   } catch (e) {
-    return res.status(200).json({ success: false, message: e.message });
+    return res.status(500).json({ success: false, message: e.message });
   }
 });
 

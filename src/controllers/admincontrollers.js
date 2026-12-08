@@ -441,7 +441,7 @@ exports.getQuizById = asyncHandler(async (req, res) => {
 // Get all subjects
 exports.getAllSubjects = asyncHandler(async (req, res) => {
   try {
-    const subjects = await SubjectsModel.find()
+    const subjects = await SubjectsModel.find().populate('createdByAdmin', 'fullName email')
       .populate('topics') // Populate topics for counts/details
       .populate({
         path: 'createdBy',
@@ -604,6 +604,7 @@ exports.getTopicsBySubjectId = asyncHandler(async (req, res) => {
 
 // Add a topic (admin function)
 exports.addTopic = asyncHandler(async (req, res) => {
+  if (req.user.userType === 'Admin') return require('./adminContent').create('topic', req, res);
   try {
     const { name, subject, difficulty, type, hrAdminIds, createForAll } = req.body;
 
@@ -679,6 +680,14 @@ exports.addTopic = asyncHandler(async (req, res) => {
       created.push(newTopic);
     }
 
+    if (created.length === 0) {
+      return res.status(409).json({
+        success: false,
+        data: [],
+        message: 'No topic was created. The selected subject may not belong to the chosen HR-Admin(s), or the topic already exists.',
+      });
+    }
+
     // If creating for all HR-Admins, add to global topics tracking
     if (createForAll && created.length > 0) {
       const SuperAdminControlsModel = require('../models/superAdminControls');
@@ -697,7 +706,7 @@ exports.addTopic = asyncHandler(async (req, res) => {
     return res.status(200).json({
       success: true,
       data: created,
-      message: `Topic created for ${created.length} HR-Admin(s)`,
+      message: `Topic created for ${created.length} of ${targetHrAdmins.length} selected HR-Admin(s)`,
     });
   } catch (error) {
     return res.status(500).json({
@@ -788,6 +797,7 @@ exports.getLessonsByTopicId = asyncHandler(async (req, res) => {
 
 // Add a lesson (admin function)
 exports.addLesson = asyncHandler(async (req, res) => {
+  if (req.user.userType === 'Admin') return require('./adminContent').create('lesson', req, res);
   try {
     const { name, content, image, lang, topic, hrAdminIds, createForAll } = req.body;
     let computedWords = 0;
@@ -903,6 +913,14 @@ exports.addLesson = asyncHandler(async (req, res) => {
       created.push(populatedLesson);
     }
 
+    if (created.length === 0) {
+      return res.status(409).json({
+        success: false,
+        data: [],
+        message: 'No lesson was created. The selected topic may not belong to the chosen HR-Admin(s), or the lesson already exists.',
+      });
+    }
+
     // If creating for all HR-Admins, add to global lessons tracking
     if (createForAll && created.length > 0) {
       const SuperAdminControlsModel = require('../models/superAdminControls');
@@ -921,7 +939,7 @@ exports.addLesson = asyncHandler(async (req, res) => {
     return res.status(200).json({
       success: true,
       data: created,
-      message: `Lesson created for ${created.length} HR-Admin(s)`,
+      message: `Lesson created for ${created.length} of ${targetHrAdmins.length} selected HR-Admin(s)`,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1065,7 +1083,7 @@ exports.getQuizPassFailAverages = asyncHandler(async (req, res) => {
     const subjObjectId = new mongoose.Types.ObjectId(subjectId);
     const pipeline = [
       { $match: { result: { $in: ["pass", "fail"] }, status: { $in: ["complete", "result"] } } },
-      { $lookup: { from: 'quizes', localField: 'quiz', foreignField: '_id', as: 'quizDoc' } },
+      { $lookup: { from: 'corp_quizzes', localField: 'quiz', foreignField: '_id', as: 'quizDoc' } },
       { $unwind: '$quizDoc' },
       { $match: { 'quizDoc.subject': subjObjectId } },
       {
@@ -1116,7 +1134,7 @@ exports.getQuizPassFailAveragesOverall = asyncHandler(async (req, res) => {
     // Aggregate across all student quizzes and join quiz to ensure it exists
     const pipeline = [
       { $match: { result: { $in: ["pass", "fail"] }, status: { $in: ["complete", "result"] } } },
-      { $lookup: { from: 'quizes', localField: 'quiz', foreignField: '_id', as: 'quizDoc' } },
+      { $lookup: { from: 'corp_quizzes', localField: 'quiz', foreignField: '_id', as: 'quizDoc' } },
       { $unwind: '$quizDoc' },
       {
         $group: {
